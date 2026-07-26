@@ -1,0 +1,13 @@
+.gradle/
+**/.gradle/
+build/
+**/build/
+.idea/*
+!.idea/kotlin-plugins.xml
+*.iml
+out/
+local.properties
+.DS_Store
+.kotlin/
+*.log
+.cursor/

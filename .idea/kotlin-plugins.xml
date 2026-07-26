@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project version="4">
+  <component name="KotlinPluginsSettings">
+    <option name="repositories">
+      <map>
+        <entry key="Local Build Repo" value="$PROJECT_DIR$/build/repo;PATH" />
+      </map>
+    </option>
+    <option name="plugins">
+      <map>
+        <entry key="kotlin-static" value="SAME_MAJOR;true;false;dev.kotlinstatic:static-compiler-plugin" />
+      </map>
+    </option>
+    <option name="pluginsRepos">
+      <map>
+        <entry key="kotlin-static" value="Local Build Repo" />
+      </map>
+    </option>
+  </component>
+</project>
