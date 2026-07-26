@@ -43,7 +43,7 @@ class Alone {
 }
 
 /**
- * `staticInit { }` inside a method is a static-local: evaluated once in `<clinit>`,
+ * `static { }` inside a method is a static-local: evaluated once in `<clinit>`,
  * re-read on every call.
  */
 class Parser {
@@ -52,7 +52,7 @@ class Parser {
 
     @Static
     fun isDigit(text: String): Boolean {
-        val digit = staticInit {
+        val digit = static {
             val raw = "\\d+"
             raw.toRegex()
         }
@@ -60,7 +60,7 @@ class Parser {
     }
 
     fun parse(input: String): Boolean {
-        val regex: Regex = staticInit {
+        val regex: Regex = static {
             "$tag\\s+(.*)".toRegex()
         }
         return regex.matches(input)
@@ -68,7 +68,7 @@ class Parser {
 
     /** Exposes the cached Regex identity for tests. */
     @Static
-    fun digitRegex(): Regex = staticInit {
+    fun digitRegex(): Regex = static {
         "\\d+".toRegex()
     }
 }
@@ -95,7 +95,7 @@ class StaticPluginTest {
     }
 
     @Test
-    fun staticInitIsEvaluatedOnceInCompanion() {
+    fun staticIsEvaluatedOnceInCompanion() {
         assertTrue(Parser.isDigit("x9y"))
         assertFalse(Parser.isDigit("abc"))
         // Same instance across calls → companion field, not per-invocation lambda.

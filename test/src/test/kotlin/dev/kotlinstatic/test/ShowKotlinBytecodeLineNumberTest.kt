@@ -16,7 +16,7 @@ import org.objectweb.asm.Opcodes
  * Contract the IR transformer must preserve after every change:
  * - `@JvmStatic` bridges / private trampolines → **no** LINENUMBERs
  * - companion (or instance) implementation bodies → **keep** LINENUMBERs
- * - `staticInit { }` expansion must not wipe line numbers from the enclosing method
+ * - `static { }` expansion must not wipe line numbers from the enclosing method
  */
 class ShowKotlinBytecodeLineNumberTest {
 
@@ -32,7 +32,7 @@ class ShowKotlinBytecodeLineNumberTest {
     }
 
     @Test
-    fun staticInitMethodsKeepLineNumbersOnImplementation() {
+    fun staticMethodsKeepLineNumbersOnImplementation() {
         val bridge = methodLineNumbers(Parser::class.java, "isDigit")
         val trampoline = methodLineNumbers(Parser::class.java, "static\$isDigit")
         val companion = methodLineNumbers(Class.forName("dev.kotlinstatic.test.Parser\$Companion"), "isDigit")
@@ -46,7 +46,7 @@ class ShowKotlinBytecodeLineNumberTest {
         assertFalse(bridge.hasLineNumbers, "JvmStatic bridge must not own LINENUMBERs: $bridge")
         assertFalse(trampoline.hasLineNumbers, "Trampoline must not own LINENUMBERs: $trampoline")
         assertTrue(companion.hasLineNumbers, "Companion @Static body must keep LINENUMBERs: $companion")
-        assertTrue(parse.hasLineNumbers, "Instance method with staticInit must keep LINENUMBERs: $parse")
+        assertTrue(parse.hasLineNumbers, "Instance method with static must keep LINENUMBERs: $parse")
         assertFalse(digitRegexBridge.hasLineNumbers, "digitRegex bridge must not own LINENUMBERs: $digitRegexBridge")
         assertTrue(
             digitRegexCompanion.hasLineNumbers,

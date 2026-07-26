@@ -9,7 +9,7 @@ This guide shows how to use **kotlin-static** in a Kotlin/JVM project.
 Artifacts are versioned as:
 
 ```text
-<kotlinVersion>-<libVersion>   →  2.4.0-0.1.0
+<kotlinVersion>-<libVersion>   →  2.4.0-0.1.1
 ```
 
 Use a kotlin-static build that matches your project’s Kotlin major/minor (here **2.4.0**).
@@ -38,7 +38,7 @@ dependencyResolutionManagement {
 // build.gradle.kts
 plugins {
     kotlin("jvm") version "2.4.0"
-    id("dev.kotlinstatic") version "2.4.0-0.1.0"
+    id("dev.kotlinstatic") version "2.4.0-0.1.1"
 }
 
 kotlin {
@@ -143,9 +143,9 @@ Compare with plain `@Static val answer` → Java uses `Config.Companion.getAnswe
 
 ---
 
-## 4. `staticInit { }` — static-locals inside methods
+## 4. `static { }` — static-locals inside methods
 
-Use `staticInit` when a value should look like a **local**, but must be computed **once**
+Use `static` when a value should look like a **local**, but must be computed **once**
 (class `<clinit>`) and reused on every call.
 
 ```kotlin
@@ -158,7 +158,7 @@ class Parser {
 
     @Static
     fun isDigit(text: String): Boolean {
-        val digit = staticInit {
+        val digit = static {
             val raw = "\\d+"
             raw.toRegex()
         }
@@ -166,7 +166,7 @@ class Parser {
     }
 
     fun parse(input: String): Boolean {
-        val regex = staticInit {
+        val regex = static {
             "$tag\\s+(.*)".toRegex()
         }
         return regex.matches(input)
@@ -180,11 +180,11 @@ Semantics:
 - Later calls only read the cached field.
 - Safe to use `@Static` / `@StaticField` / companion members inside the block.
 
-### Forbidden in `staticInit`
+### Forbidden in `static`
 
 ```kotlin
 fun bad(input: String): Boolean {
-    val pattern = staticInit {
+    val pattern = static {
         // ERROR: must not capture parameters / outer locals
         input.toRegex()
     }
@@ -194,7 +194,7 @@ fun bad(input: String): Boolean {
 class Host {
     val instanceName = "x"
 
-    fun alsoBad(): Regex = staticInit {
+    fun alsoBad(): Regex = static {
         // ERROR: must not use instance state
         instanceName.toRegex()
     }
@@ -204,7 +204,7 @@ class Host {
 Allowed: locals declared **inside** the block.
 
 ```kotlin
-fun ok(): Regex = staticInit {
+fun ok(): Regex = static {
     val raw = "\\w+"
     raw.toRegex()
 }
@@ -236,7 +236,7 @@ Full coverage lives in
 | Do | Don’t |
 |----|--------|
 | Put `@Static` / `@StaticField` on class members | Annotate `object` members or members declared inside `companion object` |
-| Use `staticInit` for expensive one-time setup | Capture `this`, instance fields, or method parameters in `staticInit` |
+| Use `static` for expensive one-time setup | Capture `this`, instance fields, or method parameters in `static` |
 | Prefer `@StaticField` when Java must see a field | Expect `@Static` properties to be Java fields |
 | Match plugin version to your Kotlin version | Mix Kotlin 2.4 project with a 2.3.x plugin build |
 
@@ -245,8 +245,8 @@ Full coverage lives in
 ## 7. How it works (short)
 
 1. **FIR** — ensure companion; generate companion copies (`@JvmStatic` / `@JvmField`); inject
-   private `staticInit` for resolution; run checkers.
-2. **IR** — lift `staticInit` call sites to static fields initialized in `<clinit>`; move
+   private `static` for resolution; run checkers.
+2. **IR** — lift `static` call sites to static fields initialized in `<clinit>`; move
    `@Static` bodies onto companion copies; leave private trampolines on the originals.
 
 For IntelliJ resolution (no red symbols), see [IDE setup](ide.md).

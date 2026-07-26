@@ -1,7 +1,7 @@
 # IntelliJ IDEA setup
 
 Third-party K2 compiler plugins are **not** loaded by the IDE by default. Gradle may
-compile fine while `Factory.create` / `staticInit` stay red in the editor.
+compile fine while `Factory.create` / `static` stay red in the editor.
 
 ## Recommended: KEFS
 

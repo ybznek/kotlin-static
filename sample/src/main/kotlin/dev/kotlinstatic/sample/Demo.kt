@@ -4,7 +4,7 @@ import dev.kotlinstatic.Static
 import dev.kotlinstatic.StaticField
 
 /**
- * Companion `@Static` / `@StaticField` + method-local `staticInit { }` (once in companion).
+ * Companion `@Static` / `@StaticField` + method-local `static { }` (once in `<clinit>`).
  */
 class Factory {
     @Static
@@ -15,10 +15,13 @@ class Factory {
 
     @Static
     fun matches(input: String): Boolean {
-        val pattern = staticInit {
-            "$tag:\\s*(.*)".toRegex()
-        }
+        val pattern = pattern()
         return pattern.containsMatchIn(input)
+    }
+
+    @Static
+    private fun pattern(): Regex = static {
+        "$tag:\\s*(.*)".toRegex()
     }
 
     @Static

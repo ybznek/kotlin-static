@@ -23,15 +23,15 @@ object StaticErrorMessages : BaseDiagnosticRendererFactory() {
         )
         map.put(
             StaticErrors.STATIC_INIT_NOT_IN_CLASS_MEMBER,
-            "'staticInit' may only be used in members of a class that can host '@Static' (the block is lifted to the companion and runs once)",
+            "'static' may only be used in members of a class that can host '@Static' (the block is lifted to the companion and runs once)",
         )
         map.put(
             StaticErrors.STATIC_INIT_CAPTURES_INSTANCE,
-            "'staticInit' block must not use instance state of the enclosing class (no 'this', instance members, or instance receivers)",
+            "'static' block must not use instance state of the enclosing class (no 'this', instance members, or instance receivers)",
         )
         map.put(
             StaticErrors.STATIC_INIT_CAPTURES_LOCAL,
-            "'staticInit' block must not capture local variables or parameters of the enclosing function (the block runs once in <clinit>)",
+            "'static' block must not capture local variables or parameters of the enclosing function (the block runs once in <clinit>)",
         )
     }
 }

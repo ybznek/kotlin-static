@@ -41,7 +41,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
  * Ensures every class with `@Static` / `@StaticField` members has a companion object and
  * that those members are visible on the companion (merged into an existing companion when present).
  *
- * Also injects a private `staticInit { }` helper on that companion so multi-statement
+ * Also injects a private `static { }` helper on that companion so multi-statement
  * property initializers stay in companion `<clinit>` without a public top-level API.
  */
 class StaticFirDeclarationGenerationExtension(
@@ -82,7 +82,7 @@ class StaticFirDeclarationGenerationExtension(
         classSymbol: FirClassSymbol<*>,
         context: MemberGenerationContext,
     ): Set<Name> {
-        // Private `staticInit` lives on the outer class for FIR resolution (avoids a
+        // Private `static` lives on the outer class for FIR resolution (avoids a
         // re-entrant companion property-generation cycle). IR later moves it onto the companion.
         if (!classSymbol.isCompanion &&
             classSymbol.canHostStaticMembers() &&
@@ -97,7 +97,7 @@ class StaticFirDeclarationGenerationExtension(
         if (!session.hasStaticMembers(outer)) return emptySet()
 
         val names = session.staticCallableNamesOf(outer).toMutableSet()
-        // Do not advertise staticInit on the companion at FIR stage (see outer-class note above).
+        // Do not advertise static on the companion at FIR stage (see outer-class note above).
         if (classSymbol.isPluginGeneratedCompanion()) {
             names += SpecialNames.INIT
         }
@@ -119,7 +119,7 @@ class StaticFirDeclarationGenerationExtension(
                     it is FirNamedFunctionSymbol && it.name == StaticPredicates.STATIC_INIT_NAME
                 }
             ) {
-                // User declared `@Static fun staticInit` — that path uses companion copy instead.
+                // User declared `@Static fun static` — that path uses companion copy instead.
                 return emptyList()
             }
             return listOf(createStaticInitHelper(owner).symbol)
@@ -180,7 +180,7 @@ class StaticFirDeclarationGenerationExtension(
     }
 
     /**
-     * `private fun <T> staticInit(block: () -> T): T` on the outer class.
+     * `private fun <T> static(block: () -> T): T` on the outer class.
      * FIR puts it here so property type inference does not re-enter companion member
      * generation; [dev.kotlinstatic.compiler.ir.StaticIrTransformer] lifts call sites
      * to static fields and removes the helper.

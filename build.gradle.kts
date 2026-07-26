@@ -2,6 +2,8 @@ plugins {
     alias(libs.plugins.kotlin.jvm) apply false
 }
 
+import org.gradle.api.publish.PublishingExtension
+
 val staticGroup = providers.gradleProperty("static.group").get()
 val staticKotlinVersion = providers.gradleProperty("static.kotlinVersion").get()
 val staticLibVersion = providers.gradleProperty("static.libVersion").get()
@@ -21,6 +23,21 @@ subprojects {
         // Local publish target for sample (`id("dev.kotlinstatic")`) and KEFS.
         maven {
             url = uri(rootProject.layout.buildDirectory.dir("repo"))
+        }
+    }
+
+    plugins.withId("maven-publish") {
+        extensions.configure<PublishingExtension> {
+            repositories {
+                maven {
+                    name = "GitHubPackages"
+                    url = uri("https://maven.pkg.github.com/ybznek/kotlin-static")
+                    credentials {
+                        username = System.getenv("GITHUB_ACTOR")
+                        password = System.getenv("GITHUB_TOKEN")
+                    }
+                }
+            }
         }
     }
 }

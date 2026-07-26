@@ -33,7 +33,7 @@ import org.jetbrains.kotlin.fir.symbols.impl.FirValueParameterSymbol
 import org.jetbrains.kotlin.fir.visitors.FirDefaultVisitorVoid
 
 /**
- * `staticInit { }` is a static-local: the block runs once in the class `<clinit>`,
+ * `static { }` is a static-local: the block runs once in the class `<clinit>`,
  * and the call site only reads the cached value. Allowed in methods of classes that can
  * host `@Static` members; the block must not touch enclosing-class instance state or
  * capture locals / parameters of the enclosing function.
@@ -119,7 +119,7 @@ class StaticInitCallChecker : FirFunctionCallChecker(MppCheckerKind.Common) {
         override fun visitThisReceiverExpression(thisReceiverExpression: FirThisReceiverExpression) {
             // Implicit `this` is normal when reading `@Static` / `@StaticField` from an instance
             // method; those accesses are filtered in isForbiddenInstanceMember. Bare `this` as a
-            // value is still unusual in staticInit — flag only explicit labeled this@Outer.
+            // value is still unusual in static — flag only explicit labeled this@Outer.
             if (thisReceiverExpression.calleeReference.labelName != null) {
                 val bound = thisReceiverExpression.calleeReference.boundSymbol
                 if (bound is FirClassSymbol<*> && bound == outerClass) {

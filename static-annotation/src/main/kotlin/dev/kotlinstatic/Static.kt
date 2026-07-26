@@ -10,7 +10,7 @@ package dev.kotlinstatic
  * - On **properties**: moves the property into the companion. For a real Java
  *   static field, use [StaticField].
  *
- * Use `staticInit { }` **inside a method** for a value computed once in the class
+ * Use `static { }` **inside a method** for a value computed once in the class
  * static initializer and re-read from a private static field (static-local). The block
  * must not use instance state, and must not capture locals or parameters of the
  * enclosing function.
@@ -22,7 +22,7 @@ package dev.kotlinstatic
  *
  *     @Static
  *     fun parse(input: String): Boolean {
- *         val regex = staticInit {
+ *         val regex = static {
  *             "$tag\\s+(.*)".toRegex()
  *         }
  *         return regex.matches(input)

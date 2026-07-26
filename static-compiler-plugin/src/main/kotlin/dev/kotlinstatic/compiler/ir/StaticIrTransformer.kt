@@ -58,7 +58,7 @@ import org.jetbrains.kotlin.name.StandardClassIds
 import java.util.IdentityHashMap
 
 /**
- * 1. Lifts each `staticInit { }` to a private static field on the outer class whose
+ * 1. Lifts each `static { }` to a private static field on the outer class whose
  *    initializer runs in `<clinit>`; the call site becomes a field read (static-local).
  * 2. Moves `@Static` / `@StaticField` bodies onto companion copies (trampolines on originals).
  *
@@ -157,7 +157,7 @@ class StaticIrTransformer(
     /**
      * ```
      * fun parse(input: String): Boolean {
-     *     val regex = staticInit { "$tag\\s+(.*)".toRegex() }
+     *     val regex = static { "$tag\\s+(.*)".toRegex() }
      *     return regex.matches(input)
      * }
      * ```
@@ -167,7 +167,7 @@ class StaticIrTransformer(
      *
      * `@JvmField` statics are normally emitted in `<clinit>` *after* IR static fields,
      * so we move `@StaticField` initializers into the same static anonymous initializer
-     * that runs the `staticInit` blocks (fields first, then staticInits).
+     * that runs the `static` blocks (fields first, then statics).
      */
     private fun liftStaticInitCallsToStaticFields(
         owner: IrClass,
@@ -207,13 +207,13 @@ class StaticIrTransformer(
         }
 
         val replacements = IdentityHashMap<IrCall, IrExpression>()
-        val staticInitInits = ArrayList<Pair<IrField, IrExpression>>()
+        val staticInits = ArrayList<Pair<IrField, IrExpression>>()
         calls.forEachIndexed { index, call ->
             val callee = call.symbol.owner
             val blockParam = callee.regularParameters().singleOrNull() ?: return@forEachIndexed
             val blockArg = call.arguments[blockParam.indexInParameters] ?: return@forEachIndexed
 
-            val valueField = createStaticInitField(owner, call.type, "staticInit\$$index")
+            val valueField = createStaticInitField(owner, call.type, "static\$$index")
 
             val compute = IrCallImpl(
                 call.startOffset,
@@ -227,7 +227,7 @@ class StaticIrTransformer(
             compute.remapStaticMemberReferences(callRemap, fieldRemap, companion)
 
             owner.declarations.add(valueField)
-            staticInitInits += valueField to compute
+            staticInits += valueField to compute
 
             val builder = DeclarationIrBuilder(pluginContext, valueField.symbol)
             replacements[call] = builder.irGetField(null, valueField)
@@ -246,7 +246,7 @@ class StaticIrTransformer(
             for ((field, expr) in staticFieldInits) {
                 +irSetField(fieldReceiver(field.symbol, companion), field, expr)
             }
-            for ((field, expr) in staticInitInits) {
+            for ((field, expr) in staticInits) {
                 +irSetField(null, field, expr)
             }
         }
